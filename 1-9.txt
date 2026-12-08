@@ -1,0 +1,924 @@
+Here is the copy-paste text from both uploaded PDFs, in the original experiment order.
+
+# **PDF 1: DevSecOps Experiments 1–5**
+
+## **Experiment 1–5**
+
+```
+DevSecOps Lab | Experiments 1-5
+Semester V • CSLOR2VS301 | Exam revision guide
+
+Source: SAKEC DevSecOps syllabus, page 3 (experiment list), page 4 (aligned content). Procedures are example implementations, not the teacher’s exact lab manual. Outputs are illustrative, not executed screenshots. Use the lab’s installed versions and approved credentials. Replace USER, TOKEN and cloud values as needed. Commands assume a configured tool unless setup is explicitly included.
+
+1. Git: portfolio website
+2. GitHub: synchronize repositories
+3. Jenkins: scripted and declarative pipelines
+4. Jenkins + Maven + Selenium
+5. Jenkins: automated Java testing and deployment
+```
+
+## **Experiment 01 | Git: portfolio website**
+
+**Aim**
+
+Initialize a Git repository, add and commit website files, and create a Projects feature branch.
+
+**Related theory**
+
+Git is a distributed version control system. The working directory contains files; staging selects changes; a commit saves a snapshot. A branch enables independent development.
+
+**Tools required**
+
+Git, VS Code, terminal
+
+**Procedure**
+
+1\. Create a folder and initialize Git.
+
+```
+mkdir portfolio
+cd portfolio
+git init -b main
+```
+
+2\. Set your Git identity (replace sample values).
+
+```
+git config user.name "Student"
+git config user.email "student@example.com"
+```
+
+3\. Open the folder in VS Code. Create index.html and save it.
+
+```
+<h1>My Portfolio</h1>
+```
+
+4\. Stage and commit the file.
+
+```
+git add index.html
+git commit -m "Initial portfolio"
+```
+
+5\. Create and switch to the feature branch.
+
+```
+git switch -c projects
+```
+
+6\. Add the following line to index.html and save.
+
+```
+<h2>Projects</h2>
+```
+
+7\. Commit the change.
+
+```
+git add index.html
+git commit -m "Add projects section"
+```
+
+8\. Switch back to main and merge.
+
+```
+git switch main
+git merge projects
+git log --oneline --graph
+git status
+```
+
+**Expected output | illustrative screen / console**
+
+```
+a1b2c3d (HEAD -> main, projects) Add projects section
+9e8f7a6 Initial portfolio
+On branch main
+nothing to commit, working tree clean
+```
+
+**Conclusion**
+
+Git tracked the website versions and merged the feature branch successfully.
+
+## **Experiment 02 | GitHub: synchronize repositories**
+
+**Aim**
+
+Synchronize local Git repositories with GitHub and perform common Git operations.
+
+**Related theory**
+
+GitHub hosts remote Git repositories. Push uploads commits; pull downloads and integrates changes; clone creates a local copy.
+
+**Tools required**
+
+Git, GitHub account, VS Code
+
+**Procedure**
+
+1. Create a new empty repository named portfolio on GitHub; do not initialize README.
+2. Open the local portfolio folder from Experiment 1 (or initialize and commit a new folder first).
+
+```
+git status
+git branch -M main
+```
+
+3\. Copy the HTTPS URL from GitHub and connect it; replace USER with your username.
+
+```
+git remote add origin https://github.com/USER/portfolio.git
+git remote -v
+```
+
+4\. Push and authenticate using the browser or credential manager if prompted.
+
+```
+git push -u origin main
+```
+
+5. Refresh GitHub and check that index.html and commits appear.
+6. On GitHub, edit index.html using the pencil icon and commit the change to main.
+7. Bring the remote change to the local repository.
+
+```
+git pull origin main
+git log --oneline
+```
+
+8\. To demonstrate clone, move to the parent folder and clone to a different folder.
+
+```
+cd ..
+git clone https://github.com/USER/portfolio.git portfolio-copy
+cd portfolio-copy
+git status
+```
+
+**Expected output | illustrative screen / console**
+
+```
+GitHub > USER / portfolio > main
+index.html     Add projects section
+
+Terminal: branch main set up to track origin/main
+
+On branch main
+Your branch is up to date with origin/main.
+```
+
+**Conclusion**
+
+The local repository and GitHub repository were synchronized.
+
+## **Experiment 03 | Jenkins: scripted and declarative pipelines**
+
+**Aim**
+
+Create CI/CD pipelines using scripted and declarative Jenkins syntax.
+
+**Related theory**
+
+Jenkins automates build, test and deployment stages. Declarative syntax uses pipeline, agent and stages; scripted syntax uses Groovy and node.
+
+**Tools required**
+
+Running Jenkins, Pipeline plugin, browser
+
+**Procedure**
+
+1. Open [http://localhost:8080](http://localhost:8080?utm_source=chatgpt.com) and log in to the configured Jenkins instance.
+2. Click New Item > enter DeclarativeDemo > Pipeline > OK.
+3. Under Pipeline, choose Pipeline script and paste the following.
+
+```
+pipeline {
+  agent any
+  stages {
+    stage("Build") { steps { echo "Building" } }
+    stage("Test") { steps { echo "Testing" } }
+    stage("Deploy") { steps { echo "Deploying" } }
+  }
+}
+```
+
+4. Click Save > Build Now > build number > Console Output.
+5. Create a second Pipeline job named ScriptedDemo and paste this script.
+
+```
+node {
+  stage("Build") { echo "Building" }
+  stage("Test") { echo "Testing" }
+  stage("Deploy") { echo "Deploying" }
+}
+```
+
+6\. Save and click Build Now; inspect Console Output. The echo stages simulate actions only.
+
+**Expected output | illustrative screen / console**
+
+```
+[Pipeline] stage (Build)
+Building
+[Pipeline] stage (Test)
+Testing
+[Pipeline] stage (Deploy)
+Deploying
+Finished: SUCCESS
+```
+
+**Conclusion**
+
+Both pipeline syntaxes executed the three demonstration stages successfully.
+
+## **Experiment 04 | Jenkins + Maven + Selenium**
+
+**Aim**
+
+Set up and run Selenium tests in Jenkins using Maven.
+
+**Related theory**
+
+Maven downloads Java dependencies and executes tests. Selenium WebDriver automates browser actions. Headless mode runs without opening a visible browser.
+
+**Tools required**
+
+Jenkins, Git, JDK 17, Maven, Chrome on Jenkins agent
+
+**Procedure**
+
+1\. Create a project folder with pom.xml containing the following.
+
+```
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>lab</groupId><artifactId>demo</artifactId>
+  <version>1.0</version>
+  <properties>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>junit</groupId><artifactId>junit</artifactId>
+      <version>4.13.2</version><scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>4.25.0</version><scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>
+```
+
+2\. Create src/test/java/BrowserTest.java and paste the code.
+
+```
+import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+
+public class BrowserTest {
+  @Test public void titleTest() {
+    ChromeOptions o = new ChromeOptions();
+    o.addArguments("--headless=new");
+    WebDriver d = new ChromeDriver(o);
+    try {
+      d.get("data:text/html,<title>Lab</title>");
+      assertEquals("Lab", d.getTitle());
+    } finally {
+      d.quit();
+    }
+  }
+}
+```
+
+3\. Verify Java and Maven, then run the test locally. Chrome and driver resolution must work.
+
+```
+java -version
+mvn -version
+mvn test
+```
+
+4. Push the project to a GitHub repository using Experiment 2.
+5. In Jenkins, create a Freestyle project named SeleniumTest.
+6. Under Source Code Management > Git, enter the repository URL and branch \*/main; add credentials if private.
+7. Under Build Steps, choose Execute shell (Linux) or Execute Windows batch command (Windows). Maven must be on agent PATH.
+
+```
+mvn clean test
+```
+
+8\. Under Post-build Actions > Publish JUnit test result report, enter the following pattern (JUnit plugin required).
+
+```
+target/surefire-reports/*.xml
+```
+
+9\. Save > Build Now > Console Output and Test Result.
+
+**Expected output | illustrative screen / console**
+
+```
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Finished: SUCCESS
+Test Result: 1 passed
+```
+
+**Conclusion**
+
+Jenkins executed the Selenium test using Maven and published the test result.
+
+## **Experiment 05 | Jenkins: automated Java testing and deployment**
+
+**Aim**
+
+Use Jenkins to build, test and deploy a Java application using JUnit.
+
+**Related theory**
+
+JUnit verifies Java methods through assertions. A CI pipeline builds and tests code before deployment. This example deploys a JAR to a local directory on the Jenkins agent.
+
+**Tools required**
+
+Jenkins, Git, JDK 17, Maven
+
+**Procedure**
+
+1\. Create a fresh Maven project with the following pom.xml.
+
+```
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>lab</groupId><artifactId>demo</artifactId>
+  <version>1.0</version>
+  <properties>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>junit</groupId><artifactId>junit</artifactId>
+      <version>4.13.2</version><scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>
+```
+
+2\. Create src/main/java/Calculator.java.
+
+```
+public class Calculator {
+  public int add(int a, int b) { return a+b; }
+  public static void main(String[] args) {
+    System.out.println(new Calculator().add(2,3));
+  }
+}
+```
+
+3\. Create src/test/java/CalculatorTest.java.
+
+```
+import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+
+public class CalculatorTest {
+  @Test public void testAdd() {
+    assertEquals(5, new Calculator().add(2,3));
+  }
+}
+```
+
+4. Push the project to GitHub using Experiment 2.
+5. Create a Jenkins Pipeline job and paste the following for a Linux agent. Replace URL.
+
+```
+pipeline {
+  agent any
+  stages {
+    stage('Checkout') { steps {
+      git branch: 'main', url: 'https://github.com/USER/demo.git'
+    } }
+    stage('Build and Test') { steps {
+      sh 'mvn clean package'
+    } }
+    stage('Deploy') { steps {
+      sh 'mkdir -p deployed && cp target/demo-1.0.jar deployed/'
+      sh 'java -cp deployed/demo-1.0.jar Calculator'
+    } }
+  }
+  post { always { junit 'target/surefire-reports/*.xml' } }
+}
+```
+
+6\. For a Windows agent replace the three sh commands with these bat commands.
+
+```
+bat "mvn clean package"
+bat "if not exist deployed mkdir deployed & copy target\demo-1.0.jar deployed\"
+bat "java -cp deployed\demo-1.0.jar Calculator"
+```
+
+7\. Save > Build Now > Console Output; check test results and deployed folder in workspace.
+
+**Expected output | illustrative screen / console**
+
+```
+Tests run: 1, Failures: 0, Errors: 0
+[INFO] BUILD SUCCESS
+[Pipeline] stage (Deploy)
+5
+Finished: SUCCESS
+```
+
+**Conclusion**
+
+The Java application was automatically tested, packaged and deployed locally.
+
+# **PDF 2: DevSecOps Experiments 6–10**
+
+## **Experiment 06 | Docker architecture and custom image**
+
+**Aim**
+
+Manage Docker images and containers and create a custom Docker image using a Dockerfile.
+
+**Related theory**
+
+Docker client communicates with the daemon. Images are read-only templates; containers are running instances. Lifecycle: create, start, stop, restart, remove. Dockerfile defines image build instructions.
+
+**Tools required**
+
+Docker Desktop or Docker Engine, terminal
+
+**Procedure**
+
+1\. Start Docker Desktop/Engine and verify the daemon.
+
+```
+docker version
+docker info
+```
+
+2\. Download and run an Nginx image.
+
+```
+docker pull nginx:alpine
+docker run -d --name web -p 8081:80 nginx:alpine
+docker ps
+```
+
+3. Open [http://localhost:8081](http://localhost:8081?utm_source=chatgpt.com) to see the Nginx welcome page.
+4. Demonstrate container lifecycle.
+
+```
+docker stop web
+docker ps -a
+docker start web
+docker restart web
+docker rm -f web
+```
+
+5\. Create a folder custom-web; create index.html in it.
+
+```
+<h1>DevSecOps Docker Lab</h1>
+```
+
+6\. Create a file named Dockerfile (no extension) in the same folder.
+
+```
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+```
+
+7\. Open terminal in custom-web and build the image.
+
+```
+docker build -t lab-web:1.0 .
+docker images
+```
+
+8\. Run the custom image and verify in browser.
+
+```
+docker run -d --name lab-web -p 8081:80 lab-web:1.0
+docker ps
+```
+
+9\. Optional if required: tag and push to your own Docker Hub account.
+
+```
+docker login
+docker tag lab-web:1.0 USER/lab-web:1.0
+docker push USER/lab-web:1.0
+```
+
+**Expected output | illustrative screen / console**
+
+```
+CONTAINER ID   IMAGE         STATUS          PORTS
+abc123         lab-web:1.0   Up              0.0.0.0:8081->80/tcp
+
+Browser: http://localhost:8081
+
+=====================================
+DevSecOps Docker Lab
+=====================================
+```
+
+**Conclusion**
+
+A custom image was built and executed as a container.
+
+## **Experiment 07 | Docker: multiple applications and environments**
+
+**Aim**
+
+Run containers for different applications and operating system environments.
+
+**Related theory**
+
+Containers isolate application dependencies while sharing the host kernel. Ubuntu and Alpine are different Linux user-space environments; they do not run independent kernels.
+
+**Tools required**
+
+Docker Desktop/Engine in Linux container mode
+
+**Procedure**
+
+1\. Verify Docker is running.
+
+```
+docker version
+```
+
+2\. Run Ubuntu and display distribution details.
+
+```
+docker run --rm ubuntu:24.04 cat /etc/os-release
+```
+
+3\. Run Alpine and display distribution details.
+
+```
+docker run --rm alpine:3.20 cat /etc/os-release
+```
+
+4\. Run a Python application without installing Python on the host.
+
+```
+docker run --rm python:3.12-slim python -c "print(2+3)"
+```
+
+5\. Run an Nginx web application.
+
+```
+docker run -d --name web7 -p 8082:80 nginx:alpine
+```
+
+6. Open [http://localhost:8082](http://localhost:8082?utm_source=chatgpt.com) and observe the welcome page.
+7. List running containers and images.
+
+```
+docker ps
+docker images
+```
+
+8\. Stop and remove the demo web container.
+
+```
+docker stop web7
+docker rm web7
+```
+
+**Expected output | illustrative screen / console**
+
+```
+Ubuntu: PRETTY_NAME="Ubuntu 24.04 LTS"
+Alpine: NAME="Alpine Linux"
+Python: 5
+Browser: Welcome to nginx!
+```
+
+**Conclusion**
+
+Different Linux environments and applications ran independently in Docker containers.
+
+## **Experiment 08 | Security testing: Snyk, SonarQube and Trivy**
+
+**Aim**
+
+Perform application security testing using Snyk, static code analysis using SonarQube, and supplementary image scanning with Trivy.
+
+**Related theory**
+
+Snyk detects vulnerable dependencies (SCA). SonarQube analyzes source code for quality and security issues (SAST). Trivy scans images, filesystems and misconfigurations. Findings depend on scanner versions and databases.
+
+**Tools required**
+
+Node.js/npm, Snyk account and CLI, Docker, SonarQube, SonarScanner, Trivy
+
+**Procedure**
+
+1\. Create a demo Node.js project with an intentionally outdated dependency for local scanning only.
+
+```
+mkdir scan-demo
+cd scan-demo
+npm init -y
+npm install lodash@4.17.20
+```
+
+2\. Install and authenticate Snyk CLI, then scan the project.
+
+```
+npm install -g snyk
+snyk auth
+snyk test
+```
+
+3\. Update the dependency and scan again to compare results.
+
+```
+npm install lodash@4.17.21
+snyk test
+```
+
+4\. Create app.js containing the following simple JavaScript for static analysis.
+
+```
+function add(a,b) { return a+b; }
+console.log(add(2,3));
+```
+
+5\. Start SonarQube locally (skip if lab server already exists).
+
+```
+docker run -d --name sonar -p 9000:9000 sonarqube:community
+```
+
+6. Open [http://localhost:9000](http://localhost:9000?utm_source=chatgpt.com) when ready. For a fresh default instance log in admin/admin and change password.
+7. Create a local project with key lab-demo; generate a project analysis token. Install/configure SonarScanner CLI on PATH if not already available.
+8. Create sonar-project.properties in scan-demo.
+
+```
+sonar.projectKey=lab-demo
+sonar.sources=.
+sonar.exclusions=node_modules/**
+sonar.host.url=http://localhost:9000
+```
+
+9\. Set the generated token in the terminal; run the scanner. Windows PowerShell example (replace TOKEN).
+
+```
+$env:SONAR_TOKEN="TOKEN"
+sonar-scanner
+```
+
+10. Linux alternative: export SONAR_TOKEN="TOKEN" and run sonar-scanner. Refresh SonarQube project dashboard.
+11. Run Trivy image scan (installed CLI or use the Docker alternative below).
+
+```
+trivy image nginx:alpine
+```
+
+12\. Docker alternative if Trivy CLI is unavailable.
+
+```
+docker run --rm aquasec/trivy image nginx:alpine
+```
+
+13\. Inspect severity, package, installed version and fixed version. Do not assume zero findings.
+
+**Expected output | illustrative screen / console**
+
+```
+Snyk: Tested dependencies; vulnerability list (if any)
+
+SonarScanner: EXECUTION SUCCESS
+
+SonarQube dashboard: Quality Gate | Issues | Security
+
+Trivy: nginx:alpine
+
+Package | Vulnerability ID | Severity | Fixed Version
+```
+
+**Conclusion**
+
+Dependency, static-code and container-image scans were performed and findings reviewed.
+
+## **Experiment 09 | Threat modeling with Threat Dragon**
+
+**Aim**
+
+Create a threat model to identify vulnerabilities using Threat Dragon.
+
+**Related theory**
+
+Threat modeling identifies potential threats before deployment. STRIDE: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege. DFD elements include actors, processes, data stores, flows and trust boundaries.
+
+**Tools required**
+
+OWASP Threat Dragon desktop or lab web instance
+
+**Procedure**
+
+1. Open Threat Dragon and create a new local threat model named Online Login System.
+2. Enter model description and save the model.
+3. Add a new diagram named Login DFD; choose STRIDE if the option is offered.
+4. Drag an external actor named User, a process named Web App, and a data store named User DB.
+5. Connect User to Web App with a data flow named HTTPS Login Request.
+6. Connect Web App to User with a flow named Login Response.
+7. Connect Web App to User DB with a flow named Credential Query; add a return flow named Query Result.
+8. Add a trust boundary separating the external user from the application and database.
+9. Select the Web App or relevant flow, open its threats panel and add a threat manually. Record title, STRIDE type, severity and mitigation.
+
+```
+Spoofing: stolen credentials -> MFA and rate limiting
+
+Tampering: modified request -> HTTPS and validation
+
+Information Disclosure: leaked passwords -> salted hashing
+
+Denial of Service: excessive requests -> rate limiting
+```
+
+10\. Save the model and review the threat list or report/export if available.
+
+**Expected output | illustrative screen / console**
+
+```
+[User] -- HTTPS Login Request --> [Web App]
+
+[User] <-- Login Response -------- [Web App]
+
+                                   | Credential Query
+                                   v
+                                [User DB]
+
+Trust boundary: between User and Web App
+
+Threat list: Spoofing, Tampering, Disclosure, DoS
+```
+
+**Conclusion**
+
+A login-system threat model was created and mitigations were identified using STRIDE.
+
+## **Experiment 10 | Micro project: end-to-end DevOps workflow**
+
+**Aim**
+
+Integrate Git/GitHub, Jenkins, automated tests, Docker, Ansible, Prometheus and Terraform for application deployment and monitoring.
+
+**Related theory**
+
+Git tracks source; Jenkins automates CI/CD; Docker packages applications; Ansible automates deployment; Prometheus collects metrics; Terraform provisions infrastructure as code. The example uses a Linux Jenkins agent with Docker and Ansible, and AWS for optional cloud provisioning.
+
+**Tools required**
+
+GitHub, Jenkins, Docker, Ansible, Prometheus, Terraform, authorized AWS account
+
+**Procedure**
+
+1\. Create project folder and app.py.
+
+```
+from http.server import BaseHTTPRequestHandler, HTTPServerclass Handler(BaseHTTPRequestHandler):    def do_GET(self):        self.send_response(200)        self.end_headers()        body = b"lab_up 1\n" if self.path == "/metrics" else b"Hello DevOps"        self.wfile.write(body)if __name__ == "__main__":    HTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
+```
+
+2\. Create Dockerfile.
+
+```
+FROM python:3.12-slim
+WORKDIR /app
+COPY app.py .
+EXPOSE 8000
+CMD ["python", "app.py"]
+```
+
+3\. Create deploy.yml for local Ansible deployment on the Jenkins agent.
+
+```
+- hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Remove previous container
+      command: docker rm -f lab-app
+      failed_when: false
+    - name: Run application
+      command: docker run -d --name lab-app -p 8000:8000 lab-app:1
+```
+
+4\. Create Jenkinsfile; the smoke test checks the HTTP response after deployment.
+
+```
+pipeline {
+  agent any
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Build') { steps { sh 'docker build -t lab-app:1 .' } }
+    stage('Deploy') { steps { sh 'ansible-playbook deploy.yml' } }
+    stage('Test') { steps {
+      sh 'curl --retry 5 --retry-connrefused -fsS localhost:8000 | grep "Hello DevOps"'
+    } }
+  }
+}
+```
+
+5. Push all files to GitHub. In Jenkins create Pipeline > Pipeline script from SCM > Git > URL > branch \*/main > Script Path Jenkinsfile. Save and build.
+6. Open [http://localhost:8000](http://localhost:8000?utm_source=chatgpt.com) on the deployment machine and verify Hello DevOps.
+7. Create prometheus.yml in a folder accessible on the deployment machine.
+
+```
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: lab-app
+    static_configs:
+      - targets: ['host.docker.internal:8000']
+```
+
+8\. Start Prometheus from that folder (Linux shell; Docker Desktop also supports host.docker.internal).
+
+```
+docker run -d --name prom -p 9090:9090 \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$PWD/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
+  prom/prometheus
+```
+
+9. Open [http://localhost:9090/targets](http://localhost:9090/targets?utm_source=chatgpt.com) and verify lab-app is UP. Query lab_up in the Prometheus expression browser.
+10. For cloud IaC, create a separate terraform folder and main.tf. This example provisions an EC2 VM in an existing authorized AWS subnet; supply an appropriate region, AMI and subnet when prompted.
+
+```
+terraform {
+  required_providers {
+    aws = { source = "hashicorp/aws" }
+  }
+}
+
+variable "region" { type = string }
+variable "ami" { type = string }
+variable "subnet_id" { type = string }
+
+provider "aws" { region = var.region }
+
+resource "aws_instance" "lab" {
+  ami           = var.ami
+  instance_type = "t3.micro"
+  subnet_id     = var.subnet_id
+  tags          = { Name = "DevSecOpsLab" }
+}
+
+output "instance_id" { value = aws_instance.lab.id }
+```
+
+11\. Configure approved AWS credentials externally (never paste secrets into code). Validate and preview infrastructure.
+
+```
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+```
+
+12\. Only with instructor permission and billing awareness, apply and later destroy the resources. Cloud VM is separate from the local deployment demonstration; remote deployment needs approved network access and an Ansible inventory.
+
+```
+terraform apply
+terraform output
+terraform destroy
+```
+
+**Expected output | illustrative screen / console**
+
+```
+Jenkins: Finished: SUCCESS
+
+Browser: Hello DevOps
+
+Prometheus Targets: lab-app UP; lab_up = 1
+
+Terraform plan: 1 to add, 0 to change, 0 to destroy
+
+After authorized apply: instance_id = "i-..."
+```
+
+**Conclusion**
+
+The workflow demonstrates automated build, deployment, testing and monitoring, plus cloud infrastructure provisioning as a separate authorized step.
+
+**End of PDF 2 — Experiments 6–10.**
+
+All 10 experiments have now been provided in copy-paste text, retaining the source's headings, procedures, code and conclusions.
